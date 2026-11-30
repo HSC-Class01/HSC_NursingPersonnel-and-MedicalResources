@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>국가별 간호인력 및 의료자원 비교 대시보드</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--navy:#122b49;--blue:#2864a8;--sky:#eaf2fb;--ink:#1d2d3d;--muted:#687b8e;--line:#e3eaf1;--bg:#f4f7fb;--white:#fff;--gold:#d49a37}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Noto Sans KR",sans-serif}
+header{background:linear-gradient(120deg,#102641,#245b91);color:white;padding:30px max(22px,calc((100% - 1200px)/2)) 34px}
+.brand{font-size:12px;letter-spacing:1.7px;opacity:.82;font-weight:700}.hero{display:flex;justify-content:space-between;gap:22px;align-items:end;margin-top:22px}.hero h1{font-size:clamp(25px,4vw,38px);line-height:1.25;margin:0 0 11px}.hero p{margin:0;color:#d9e7f5;line-height:1.7;max-width:760px;font-size:14px}.tag{border:1px solid #7d9dbd;border-radius:30px;padding:9px 14px;font-size:11px;white-space:nowrap;letter-spacing:.8px}
+nav{background:white;border-bottom:1px solid var(--line);padding:0 max(22px,calc((100% - 1200px)/2));display:flex;gap:24px;overflow:auto;position:sticky;top:0;z-index:5}nav a{padding:15px 0;color:#52677c;text-decoration:none;font-size:13px;white-space:nowrap}nav a:hover{color:var(--blue)}
+main{max-width:1200px;margin:26px auto;padding:0 20px}.section-title{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:30px 0 14px}.section-title h2{font-size:19px;margin:0;color:var(--navy)}.section-title span{font-size:11px;color:var(--muted);text-align:right}
+.filters,.card,.kpi,.insight{background:white;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px #1d355008}.filters{padding:15px 17px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}.filters label{font-size:12px;color:var(--muted)}select,button{border:1px solid #d7e0e9;border-radius:8px;padding:9px 12px;background:white;color:var(--ink);font-size:13px}button{background:var(--blue);color:white;border:0;cursor:pointer}button:hover{background:#1c528e}.period{margin-left:auto;color:var(--muted);font-size:11px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px}.kpi{padding:17px}.kpi small{color:var(--muted);font-size:12px}.kpi strong{display:block;font-size:27px;color:var(--navy);margin:9px 0 4px}.kpi em{font-style:normal;font-size:11px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.card{padding:18px;min-width:0}.card h3{font-size:15px;margin:0 0 5px;color:var(--navy)}.card p{font-size:12px;color:var(--muted);margin:0 0 14px;line-height:1.5}.chart-wrap{height:285px;position:relative}.wide{grid-column:1/-1}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:right;padding:12px 10px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:600;background:#f8fafc}th:first-child,td:first-child{text-align:left}tbody tr:last-child td{border-bottom:0}tbody tr.highlight{background:#f0f6fd;font-weight:700}
+.pill{display:inline-block;background:var(--sky);color:#285d91;padding:4px 8px;border-radius:20px;font-size:10px}
+.insights{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.insight{padding:17px}.insight b{display:block;color:var(--navy);font-size:14px;margin-bottom:8px}.insight p{font-size:12px;line-height:1.7;color:#526579;margin:0}
+.note{padding:14px 16px;background:#fff8e8;border:1px solid #f0dfb6;border-radius:10px;color:#73571d;font-size:12px;line-height:1.7}
+.sources{display:flex;flex-wrap:wrap;gap:10px}.sources a{color:var(--blue);font-size:12px;text-decoration:none;background:var(--sky);padding:9px 12px;border-radius:8px}.sources a:hover{text-decoration:underline}
+footer{text-align:center;color:#8794a2;font-size:11px;padding:28px 15px}
+@media(max-width:800px){.hero{display:block}.tag{display:inline-block;margin-top:16px}.kpis{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.insights{grid-template-columns:1fr}.chart-wrap{height:255px}.period{margin-left:0;width:100%}}
+</style>
+</head>
+<body>
+<header><div class="brand">PUBLIC HEALTH DATA · COMPARATIVE INSIGHT</div><div class="hero"><div><h1>국가별 간호인력 및 의료자원 현황</h1><p>한국·일본·미국·독일의 간호사와 의사 인력, 병상 규모를 인구 대비 지표로 비교합니다.<br>OECD 공표자료를 바탕으로 국가별 의료자원 구성의 차이를 살펴봅니다.</p></div><div class="tag">OECD HEALTH AT A GLANCE 2025</div></div></header>
+<nav><a href="#overview">대시보드</a><a href="#workforce">의료인력 비교</a><a href="#resources">의료자원 비교</a><a href="#analysis">분석 결과</a><a href="#sources">데이터 출처</a></nav>
+<main>
+<div class="section-title" id="overview"><h2>핵심 지표 요약</h2><span>수치는 인구 1,000명당 기준</span></div>
+<div class="filters"><label for="country">국가 선택</label><select id="country"><option value="all">전체 국가 비교</option><option value="한국">한국</option><option value="일본">일본</option><option value="미국">미국</option><option value="독일">독일</option></select><button onclick="resetView()">필터 초기화</button><span class="period">기준: 2023년 또는 가장 가까운 공표연도 · OECD 2025</span></div>
+<div class="kpis">
+<div class="kpi"><small id="kpiNurseLabel">간호사 수 · 한국</small><strong id="kpiNurse">9.5명</strong><em>인구 1,000명당</em></div>
+<div class="kpi"><small id="kpiDoctorLabel">의사 수 · 한국</small><strong id="kpiDoctor">2.7명</strong><em>인구 1,000명당</em></div>
+<div class="kpi"><small id="kpiBedLabel">병상 수 · 한국</small><strong id="kpiBed">12.6개</strong><em>인구 1,000명당</em></div>
+<div class="kpi"><small>비교 대상</small><strong>4개국</strong><em>한국 · 일본 · 미국 · 독일</em></div>
+</div>
+<div class="section-title" id="workforce"><h2>의료인력 비교</h2><span>OECD 평균을 점선으로 표시</span></div>
+<div class="grid"><div class="card"><h3>간호사 수</h3><p>인구 1,000명당 활동 간호사 수 · OECD 평균 9.2명</p><div class="chart-wrap"><canvas id="nurseChart"></canvas></div></div><div class="card"><h3>의사 수</h3><p>인구 1,000명당 활동 의사 수 · OECD 평균 3.9명</p><div class="chart-wrap"><canvas id="doctorChart"></canvas></div></div></div>
+<div class="section-title" id="resources"><h2>의료자원 비교</h2><span>병원 병상 수 및 주요 지표</span></div>
+<div class="grid"><div class="card"><h3>병원 병상 수</h3><p>인구 1,000명당 병원 병상 수 · OECD 평균 4.2개</p><div class="chart-wrap"><canvas id="bedChart"></canvas></div></div><div class="card"><h3>국가별 의료자원 비교표</h3><p>국가 선택 필터를 적용하면 해당 국가 행이 강조됩니다.</p><table><thead><tr><th>국가</th><th>간호사</th><th>의사</th><th>병상</th></tr></thead><tbody id="dataTable"></tbody></table><p style="margin-top:12px"><span class="pill">OECD 평균</span> 간호사 9.2명 · 의사 3.9명 · 병상 4.2개</p></div></div>
+<div class="section-title" id="analysis"><h2>비교 분석 결과</h2><span>수치에 근거한 관찰 · 단순 인과관계 해석은 지양</span></div>
+<div class="insights"><div class="insight"><b>① 한국·일본의 병상 규모</b><p>한국(12.6개)과 일본(12.5개)은 OECD 평균(4.2개)보다 인구 대비 병상 수가 높습니다. 병상 수가 많다는 사실만으로 의료서비스의 질이나 효율성이 더 높다고 단정할 수는 없습니다.</p></div><div class="insight"><b>② 간호인력의 국가별 차이</b><p>미국(12.4명), 일본·독일(각 12.2명)은 한국(9.5명)보다 인구 대비 간호사 수가 많습니다. 한국은 OECD 평균(9.2명)을 소폭 웃돌지만 비교국 중 가장 낮습니다.</p></div><div class="insight"><b>③ 의사 인력 구성</b><p>독일은 인구 1,000명당 의사 4.7명으로 비교국 중 가장 높습니다. 한국(2.7명), 미국(2.7명), 일본(2.6명)은 OECD 평균(3.9명)보다 낮게 나타납니다.</p></div></div>
+<div class="card" style="margin-top:14px"><h3>국가별 특징 요약</h3><table><thead><tr><th>국가</th><th style="text-align:left">관찰되는 특징</th></tr></thead><tbody><tr><td>한국</td><td style="text-align:left">간호사·의사 수는 OECD 평균 수준 또는 그보다 낮고, 병상 수는 매우 높은 편</td></tr><tr><td>일본</td><td style="text-align:left">간호사 수가 비교국 중 높은 편이며, 병상 수 역시 한국과 함께 높게 나타남</td></tr><tr><td>미국</td><td style="text-align:left">간호사 수는 비교국 중 가장 높지만, 병상 수는 가장 낮음</td></tr><tr><td>독일</td><td style="text-align:left">의사 수가 비교국 중 가장 높고, 병상 수는 한국·일본보다 낮지만 OECD 평균보다 높음</td></tr></tbody></table></div>
+<div class="section-title"><h2>해석할 때 주의할 점</h2><span>자료 비교의 한계</span></div>
+<div class="note"><b>자료 해석 유의사항</b><br>· 국가별 면허 보유자와 실제 활동 인력의 정의, 간호인력의 포함 범위 및 조사 시점이 다를 수 있습니다.<br>· 이 대시보드의 기준은 OECD가 제시한 2023년 또는 가장 가까운 공표연도이며, 모든 국가의 조사 기준일이 완전히 동일하다는 뜻은 아닙니다.<br>· 병상 수는 의료자원의 양을 보여주는 지표 중 하나이며, 의료의 질·접근성·환자 결과를 단독으로 설명하지 않습니다.<br>· 국가 간 차이는 인구구조, 의료전달체계, 근무 형태, 의료 이용 방식 등 여러 요인과 함께 해석해야 합니다.</div>
+<div class="section-title" id="sources"><h2>데이터 출처 및 참고자료</h2><span>공식 원자료 확인</span></div>
+<div class="card"><div class="sources"><a href="https://www.oecd.org/en/publications/health-at-a-glance-2025_15a55280-en.html" target="_blank" rel="noopener">OECD Health at a Glance 2025 ↗</a><a href="https://www.oecd.org/en/publications/2025/11/health-at-a-glance-2025_a894f72e/full-report/indicator-overview-country-dashboards-and-major-trends_368ac397.html" target="_blank" rel="noopener">OECD 국가별 의료자원 비교표 ↗</a><a href="https://stats.oecd.org/" target="_blank" rel="noopener">OECD Health Statistics ↗</a><a href="https://www.who.int/data" target="_blank" rel="noopener">WHO Global Health Observatory ↗</a><a href="https://www.kihasa.re.kr/" target="_blank" rel="noopener">한국보건사회연구원 ↗</a></div><p style="font-size:11px;color:#687b8e;margin:14px 0 0">자료: OECD (2025), Health at a Glance 2025: OECD Indicators, Table 1.6 및 국가별 Country Notes.</p></div>
+</main>
+<footer>Global Nursing & Healthcare Resources Dashboard · Data reference: OECD Health at a Glance 2025</footer>
+<script>
+const countries=['한국','일본','미국','독일'];
+const data={'한국':{nurse:9.5,doctor:2.7,bed:12.6},'일본':{nurse:12.2,doctor:2.6,bed:12.5},'미국':{nurse:12.4,doctor:2.7,bed:2.8},'독일':{nurse:12.2,doctor:4.7,bed:7.7}};
+const averages={nurse:9.2,doctor:3.9,bed:4.2};
+const palette=['#2864a8','#75a5d1','#9bbbd9','#c3d6e8'];
+function chart(id,label,key,average){return new Chart(document.getElementById(id),{type:'bar',data:{labels:countries,datasets:[{label,data:countries.map(c=>data[c][key]),backgroundColor:palette,borderRadius:6,borderSkipped:false},{type:'line',label:'OECD 평균',data:countries.map(()=>average),borderColor:'#d49a37',borderDash:[6,5],borderWidth:2,pointRadius:0,fill:false}]},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{position:'bottom',labels:{usePointStyle:true,boxWidth:8,font:{size:11}}},tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)}`}}},scales:{y:{beginAtZero:true,grid:{color:'#edf1f5'},ticks:{font:{size:11}}},x:{grid:{display:false},ticks:{font:{size:11}}}}}})}
+const charts=[chart('nurseChart','간호사 수','nurse',averages.nurse),chart('doctorChart','의사 수','doctor',averages.doctor),chart('bedChart','병상 수','bed',averages.bed)];
+function renderTable(selected){document.getElementById('dataTable').innerHTML=countries.map(c=>`<tr class="${selected===c?'highlight':''}"><td>${c}${selected===c?' ◀':''}</td><td>${data[c].nurse.toFixed(1)}</td><td>${data[c].doctor.toFixed(1)}</td><td>${data[c].bed.toFixed(1)}</td></tr>`).join('')}
+function updateDashboard(){const selected=document.getElementById('country').value;const chosen=selected==='all'?'한국':selected;document.getElementById('kpiNurseLabel').textContent=`간호사 수 · ${selected==='all'?'한국 기준':chosen}`;document.getElementById('kpiDoctorLabel').textContent=`의사 수 · ${selected==='all'?'한국 기준':chosen}`;document.getElementById('kpiBedLabel').textContent=`병상 수 · ${selected==='all'?'한국 기준':chosen}`;document.getElementById('kpiNurse').textContent=data[chosen].nurse.toFixed(1)+'명';document.getElementById('kpiDoctor').textContent=data[chosen].doctor.toFixed(1)+'명';document.getElementById('kpiBed').textContent=data[chosen].bed.toFixed(1)+'개';renderTable(selected);charts.forEach(chart=>{chart.data.datasets[0].backgroundColor=countries.map((c,i)=>selected==='all'||c===selected?palette[i]:'#e5ebf1');chart.update()})}
+function resetView(){document.getElementById('country').value='all';updateDashboard()}
+document.getElementById('country').addEventListener('change',updateDashboard);updateDashboard();
+</script>
+</body></html>
