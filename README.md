@@ -61,3 +61,14 @@ streamlit run app.py
 - 국가별 통계는 조사 시점, 간호인력의 정의, 병상 분류 등 산출 기준이 다를 수 있습니다.
 - 가장 최근 자료라고 해서 모든 국가의 기준연도가 같지는 않을 수 있습니다.
 - 출처와 기준연도를 확인한 뒤 비교 결과를 해석해야 합니다.
+
+## 국내 대학병원 지역별 의료자원 분석
+
+국내 대학병원 목록, HIRA 의료기관 기본·상세정보, 지역별 인구를 결합하는 별도 분석 프로젝트를 추가했습니다.
+
+- 프로젝트 안내: [korea_university_hospitals/README.md](korea_university_hospitals/README.md)
+- Streamlit 대시보드: [korea_university_hospitals/app.py](korea_university_hospitals/app.py)
+- HIRA 수집 스크립트: [korea_university_hospitals/scripts/collect_hira.py](korea_university_hospitals/scripts/collect_hira.py)
+- 월간 갱신 Workflow: [.github/workflows/monthly-hira-refresh.yml](.github/workflows/monthly-hira-refresh.yml)
+
+HIRA API 사용을 위해 GitHub Actions Secret `DATA_GO_KR_SERVICE_KEY` 등록이 필요합니다. 대학병원 대상 목록은 연구자가 검수·수정해야 하는 레지스트리로 관리합니다.
