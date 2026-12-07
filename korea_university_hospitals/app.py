@@ -73,6 +73,32 @@ fig_area.update_layout(height=350)
 st.plotly_chart(fig_area, use_container_width=True)
 
 st.divider()
+st.subheader("병원별 상세 의료자원")
+detail_file = DATA / "hira_university_hospital_details.csv"
+if detail_file.exists():
+    details = pd.read_csv(detail_file, dtype=str).fillna("")
+    numeric_candidates = []
+    for col in details.columns:
+        if col in ("hospital_name", "hira_hospital_name", "collected_at", "source"):
+            continue
+        values = pd.to_numeric(details[col].astype(str).str.replace(",", ""), errors="coerce")
+        if values.notna().sum() > 0:
+            details[col] = values
+            numeric_candidates.append(col)
+    if numeric_candidates:
+        selected_detail = st.selectbox("상세 API 수치 항목", numeric_candidates)
+        detail_view = details[["hospital_name", selected_detail]].copy()
+        detail_view = detail_view.dropna(subset=[selected_detail])
+        st.dataframe(detail_view.sort_values(selected_detail, ascending=False), use_container_width=True, hide_index=True)
+        st.caption("상세 API의 필드명은 HIRA 원 응답을 따릅니다. 항목의 의미와 단위를 확인한 후 해석하세요.")
+    else:
+        st.info("상세 API에서 수치형 항목이 확인되지 않았습니다. 원자료 CSV를 확인해 주세요.")
+    st.download_button("병원별 상세 의료자원 CSV 다운로드", details.to_csv(index=False).encode("utf-8-sig"),
+                       "hira_university_hospital_details.csv", "text/csv")
+else:
+    st.info("상세 API 수집 후 병상·간호등급·전문의·의료장비 등 병원별 상세 항목을 이 영역에서 확인할 수 있습니다.")
+
+st.divider()
 st.subheader("인구 대비 의료자원 분석")
 if population_upload:
     population = pd.read_csv(population_upload)
