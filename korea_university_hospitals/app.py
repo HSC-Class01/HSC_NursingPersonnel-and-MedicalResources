@@ -63,6 +63,23 @@ with right:
     display_cols = [c for c in ["hospital_name","university","region","city","classification","hira_match","hira_address"] if c in hospitals.columns]
     st.dataframe(hospitals[display_cols], use_container_width=True, hide_index=True, height=380)
 
+if {"latitude", "longitude"}.issubset(hospitals.columns):
+    map_data = hospitals.copy()
+    map_data["latitude"] = pd.to_numeric(map_data["latitude"], errors="coerce")
+    map_data["longitude"] = pd.to_numeric(map_data["longitude"], errors="coerce")
+    map_data = map_data.dropna(subset=["latitude", "longitude"])
+    if not map_data.empty:
+        st.subheader("대학병원 위치 분포")
+        map_fig = px.scatter_geo(
+            map_data, lat="latitude", lon="longitude", color="region",
+            hover_name="hospital_name",
+            hover_data=[c for c in ["university", "city", "hira_type"] if c in map_data.columns],
+            projection="mercator"
+        )
+        map_fig.update_geos(fitbounds="locations", visible=True)
+        map_fig.update_layout(height=520, margin=dict(l=0, r=0, t=10, b=0))
+        st.plotly_chart(map_fig, use_container_width=True)
+
 st.divider()
 st.subheader("수도권·비수도권 비교")
 metro = {"수도권"}
